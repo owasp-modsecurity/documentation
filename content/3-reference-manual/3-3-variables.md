@@ -855,6 +855,15 @@ libModSecurity v3 always fills REQUEST_BODY with the raw request body (subject t
 
 Contains the number of bytes read from a request body. Available starting with v2.6
 
+Unlike REQUEST_BODY in v2, this variable does not depend on the URLENCODED processor: it is set whichever request body processor is used (URLENCODED, MULTIPART, XML, JSON or none), as long as request body access is enabled (SecRequestBodyAccess or ctl:requestBodyAccess). That makes it the way to check whether a request has a body at all, for example to catch a body sent with a Content-Type that no processor handles:
+
+``` seclang
+SecRule REQUEST_BODY_LENGTH "@gt 0" \
+    "id:1045,phase:2,deny,status:400,msg:'Request has a body'"
+```
+
+In libModSecurity v3 the variable is only set when the body is not empty, so for a request without a body REQUEST_BODY_LENGTH is absent and the rule above does not match.
+
 ## REQUEST_COOKIES
 
 {{< secmeta v2="yes" v3="yes" >}}

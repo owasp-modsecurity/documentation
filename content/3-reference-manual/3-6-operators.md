@@ -661,6 +661,8 @@ Regular expressions are a very powerful tool. You are strongly advised to read t
 
 Macro expansion is supported since ModSecurity 2.6.2: a pattern containing `%{...}` is expanded and compiled on every evaluation instead of once at startup.
 
+The expanded pattern is compiled as it is: regex special characters that come from the macro value keep their regex meaning. This is how libModSecurity v3 has always behaved, and how ModSecurity v2 behaves since 2.9.8. Up to 2.9.7, v2 escaped `+`, `.`, `?`, `(`, `)`, `[`, `]` and `/` (as well as `:` and `"`) in the whole expanded pattern before compiling it, including the parts written in the rule itself, while `|`, `^`, `$`, `*` and `\` were left alone. For example, with `TX:allowed_request_content_type` set to `application/x-www-form-urlencoded|multipart/form-data|application/soap+xml`, the pattern `^%{tx.allowed_request_content_type}$` matched the content type `application/soap+xml` in 2.9.7, but no longer does from 2.9.8 on, because `+` is now a quantifier. Rules that relied on the old escaping, such as CRS 3.2 and 3.3 rules 920420 and 920480, need the special characters escaped in the variable value itself (`application/soap\+xml`); CRS 4 no longer uses this construct.
+
 If the expanded pattern is not a valid regular expression, or a PCRE limit is exceeded, neither @rx nor !@rx matches. The error is visible through the TX:MSC_PCRE_ERROR or TX:MSC_PCRE_LIMITS_EXCEEDED flag. Before 2.9.16, v2 did not set TX:MSC_PCRE_ERROR, and a negated !@rx matched on these errors.
 
 {{% notice note %}}
