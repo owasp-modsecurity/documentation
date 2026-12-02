@@ -47,11 +47,12 @@ If you can not use DSOs in your current Apache configs, you may look at implemen
 
 **ModSecurity 1.x**
 
-Apache 1.x - <IfModule mod_security.c> Apache 2.x - <IfModule security_module>
+Apache 1.x - `<IfModule mod_security.c>`  
+Apache 2.x - `<IfModule security_module>`
 
 **ModSecurity 2.x**
 
-<IfModule security2_module>
+`<IfModule security2_module>`
 
 **Notes**
 
@@ -59,7 +60,7 @@ The syntax of using IfModule has changed between Apache 1.x and 2.x
 
 **How To Upgrade**
 
-Make sure that any existing <IfModule> directives uses the correct syntax.
+Make sure that any existing `<IfModule>` directives uses the correct syntax.
 
 ## Processing Phases Supported
 

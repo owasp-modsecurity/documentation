@@ -985,7 +985,7 @@ Configures whether the current context will inherit the rules from the parent co
 
 {{< secmeta syntax="SecRuleInheritance On|Off" example="SecRuleInheritance Off" default="On" scope="Any" v2="2.0.0" v3="no" v3note="(only `Off` is accepted)" >}}
 
-Sometimes when you create a more specific configuration context (for example using the <Location> container), you may wish to use a different set of rules than those used in the parent context. By setting SecRuleInheritance to Off, you prevent the parent rules to be inherited, which allows you to start from scratch. In ModSecurity 2.5.x it is not possible to override phase 1 rules from a <Location> configuration context. There are no limitations in that respect in the current development version (and there won’t be in the next major version).
+Sometimes when you create a more specific configuration context (for example using the `<Location>` container), you may wish to use a different set of rules than those used in the parent context. By setting SecRuleInheritance to Off, you prevent the parent rules to be inherited, which allows you to start from scratch. In ModSecurity 2.5.x it is not possible to override phase 1 rules from a `<Location>` configuration context. There are no limitations in that respect in the current development version (and there won’t be in the next major version).
 
 The possible values are:
 
@@ -996,7 +996,7 @@ libModSecurity v3 accepts only `Off` (and ignores it); `On` is rejected with a c
 
 {{% notice note %}}
 
-Configuration contexts are an Apache concept. Directives <Directory>, <Files>, <Location>, and <VirtualHost> are all used to create configuration contexts. For more information, please go to the Apache documentation, under Configuration Sections [1](http://httpd.apache.org/docs/2.0/sections.html). This directive does not affect how configuration options are inherited.
+Configuration contexts are an Apache concept. Directives `<Directory>`, `<Files>`, `<Location>`, and `<VirtualHost>` are all used to create configuration contexts. For more information, please go to the Apache documentation, under Configuration Sections [1](http://httpd.apache.org/docs/2.0/sections.html). This directive does not affect how configuration options are inherited.
 
 {{% /notice %}}
 
