@@ -730,6 +730,12 @@ Contains the query string part of a request URI. The value in QUERY_STRING is al
 
 `SecRule QUERY_STRING "attack" "id:34"`
 
+{{% notice note %}}
+
+QUERY_STRING never contains a URI fragment: a raw `#` in the request target and everything after it are not part of it (and so not part of ARGS_GET), even when the `#` comes after the `?`. See [REQUEST_URI_RAW](#request_uri_raw) for how a raw `#` is handled.
+
+{{% /notice %}}
+
 ## REMOTE_ADDR
 
 {{< secmeta v2="yes" v3="yes" >}}
@@ -954,6 +960,12 @@ Please note that anti-evasion transformations are not used on REQUEST_URI, which
 
 {{% /notice %}}
 
+{{% notice note %}}
+
+REQUEST_URI never contains a URI fragment: a raw `#` in the request target and everything after it are not part of it. In v3 REQUEST_URI is percent-decoded, so it can still hold a `#` decoded from `%23`; to detect a raw `#`, use REQUEST_URI_RAW. See [REQUEST_URI_RAW](#request_uri_raw) for how a raw `#` is handled.
+
+{{% /notice %}}
+
 ## REQUEST_URI_RAW
 
 {{< secmeta v2="yes" v3="yes" >}}
@@ -967,6 +979,18 @@ Same as REQUEST_URI but will contain the domain name if it was provided on the r
 Please note that anti-evasion transformations are not used on REQUEST_URI_RAW, which means that you will have to specify them in the rules that use this variable.
 
 {{% /notice %}}
+
+**A raw `#` in the request target.** The request-target grammar does not allow a raw (not percent-encoded) `#` (RFC 9112, section 3.2; RFC 3986, section 3.5: a URI fragment is not sent), so a request whose request line holds one is invalid; browsers and other HTTP clients strip the fragment. An encoded `#` (`%23`) is ordinary data and is not cut.
+
+- libModSecurity v3 cuts the request target at the first raw `#`. REQUEST_URI, REQUEST_FILENAME, REQUEST_BASENAME, PATH_INFO, QUERY_STRING and ARGS_GET hold only the part before it, also when the `#` comes after the `?`: for `GET /search?a=1#&q=x` QUERY_STRING is `a=1` and there is no `ARGS_GET:q`. REQUEST_URI_RAW and REQUEST_LINE hold the request target as it was sent, `#` included. A connector that passes such a request on (nginx does) lets the backend read it in its own way, and some backends read the part after the `#` as path or query.
+- In ModSecurity v2 the URI is parsed by Apache httpd. With the default `HttpProtocolOptions Strict` (Apache 2.4.24 and later), Apache rejects a request with a raw `#` in the request target (400) before ModSecurity runs. With `HttpProtocolOptions Unsafe` Apache drops the fragment from the variables above, and a default `ProxyPass` forwards the request without it; a `ProxyPass` with `nocanon`, which forwards the request target as sent, passes the part after the `#` on to the backend. REQUEST_URI_RAW and REQUEST_LINE hold the request target as it was sent.
+
+To reject such requests, deny on REQUEST_URI_RAW, as rule 200009 of the v3 `modsecurity.conf-recommended` does (from the release after v3.0.18); in v2 the same rule is needed with `HttpProtocolOptions Unsafe`:
+
+``` seclang
+SecRule REQUEST_URI_RAW "@contains #" \
+    "id:'200009',phase:1,t:none,log,deny,status:400,msg:'Raw # in the request target.'"
+```
 
 ## RESOURCE
 

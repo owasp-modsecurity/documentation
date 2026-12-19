@@ -26,6 +26,27 @@ The engine starts in detection-only mode so that a fresh installation cannot dis
 evaluated and logged but never block. Switch to `On` once the logs look clean. See
 [SecRuleEngine]({{% relref "3-reference-manual/3-2-configuration-directives#secruleengine" %}}).
 
+## Request line handling
+
+The v3 file (from the release after v3.0.18) rejects a request whose request target holds a raw `#`:
+
+``` seclang
+SecRule REQUEST_URI_RAW "@contains #" \
+    "id:'200009',\
+    phase:1,\
+    t:none,\
+    log,\
+    deny,\
+    status:400,\
+    msg:'Raw # in the request target.'"
+```
+
+A fragment is not allowed in the request target, so such a request is invalid; browsers and other clients strip it.
+libModSecurity cuts the request target at the first raw `#`, while REQUEST_URI_RAW keeps it, and a connector such as
+nginx passes the request on to a backend that may read the part after the `#` as query. An encoded `#` (`%23`) is not
+affected. The v2 file has no such rule: Apache httpd rejects these requests itself (see
+[REQUEST_URI_RAW]({{% relref "3-reference-manual/3-3-variables#request_uri_raw" %}})).
+
 ## Request body handling
 
 ``` seclang
@@ -238,11 +259,13 @@ for it since April 2022; v3 accepts the directive and ignores it.
 |---|---|---|
 | `SecRequestBodyInMemoryLimit 131072` | present | absent; the directive is rejected by v3 |
 | `SecArgumentsLimit 1000` plus rule 200007 | absent; v2 applies the limit by default | present |
+| Rule 200009 (raw `#` in the request target) | absent; Apache httpd rejects such requests | present (after v3.0.18) |
 | Rule 200003 message | `RE %{REQBODY_ERROR}` and a `DH` item | `PE %{REQBODY_PROCESSOR_ERROR}`, no `DH` item |
 | Rule 200004 operator | `!@eq 0` | `@eq 1` (permissive mode) |
 | `SecTmpDir`, `SecDataDir` | used | accepted but ignored |
 
-Everything else is identical, including the rule IDs 200000 to 200007, which rule sets must not reuse.
+Everything else is identical, including the rule IDs 200000 to 200007; together with 200009 (v3) rule sets must not
+reuse them.
 
 ## Impedance Mismatch
 
